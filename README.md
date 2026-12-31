@@ -17,10 +17,10 @@ Docura is an offline-first mobile application built with Flutter and Dart that h
 ## Key Features
 
 - **Branded Splash & Onboarding:** Animated offline-first splash screen and 3-step onboarding explaining purpose, scenario-based checklists, and progress tracking (completion persisted locally).
-- **14 Indian Government Services (26 Scenarios):** Aadhaar Card, PAN Card, Indian Passport, Driving Licence, Voter ID (EPIC), Birth Certificate, Community / Caste Certificate, Income Certificate, Nativity Certificate, Legal Heir Certificate, Ration Card, Domicile Certificate, Marriage Certificate, and Ayushman Bharat (PM-JAY).
+- **14 Indian Government Services (28 Scenarios):** Aadhaar Card, PAN Card, Indian Passport, Driving Licence, Voter ID (EPIC), Birth Certificate, Community / Caste Certificate, Income Certificate, Nativity Certificate, Legal Heir Certificate, Ration Card, Domicile Certificate, Marriage Certificate, and Ayushman Bharat (PM-JAY) — covering **New Application**, **Correction**, **Renewal**, and **Replacement** scenarios.
 - **Scenario-Driven Checklists:** Mandatory, Conditional, and Optional badges with format labels (`Original`, `Photocopy`, `Self-Attested`, `Digital / e-Copy`), accepted alternatives, validity notes, and plain-language hints.
 - **My Document Wallet (Cross-Service Readiness):** Track 14 master proofs once (`Have It`, `Needs Renewal`, `Missing`) to auto-match and pre-check documents across checklists — without storing any ID numbers.
-- **Interactive Tracking & Notes:** Progress ring, filter chips (`All`, `Mandatory`, `Optional`, `Missing`, `Ready`), personal offline notes, `Mark as Submitted`, `Sync from Wallet`, and reset confirmations.
+- **Interactive Tracking, Rename & Readiness:** Overall progress ring + mandatory readiness progress bar, separate checklist filters (`All`, `Mandatory`, `Conditional`, `Optional`, `Missing`, `Ready`), saved checklist renaming & deletion with safe route resolution, and `All` / `In Progress` / `Ready` saved filters calculated strictly from mandatory documents.
 - **Next Steps & Common Rejection Mistakes:** Ordered online/offline action timelines, estimated fees and timelines, appointment tips, and copyable official portals and helplines.
 - **Unified Offline Search & Filters:** Keyword search, persisted recent searches, category filters, application mode filters (`Online`, `Offline`, `Online + Visit`), saved-item filters, reset controls, meaningful empty states, and responsive phone/tablet grid layouts.
 - **Plain-Text Summary Export:** Preview and copy a printable checklist summary with notes and next steps to share with family members.
@@ -93,8 +93,8 @@ flutter build appbundle --release
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Static Analysis | `flutter analyze` | **PASS** — `No issues found! (ran in 2.8s)` |
-| Unit, Catalog, Controller, Design, Phase 6–10 & Widget Tests | `flutter test` | **PASS** — `22/22 tests passed` |
+| Static Analysis | `flutter analyze` | **PASS** — `No issues found! (ran in 3.8s)` |
+| Unit, Catalog, Controller, Design, Phase 6–15 & Widget Tests | `flutter test` | **PASS** — `28/28 tests passed` |
 | Offline First & Privacy | Code audit | Zero network calls; no ID numbers or scans stored |
 
 ---

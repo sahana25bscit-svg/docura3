@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [2e3d8a9] - 2026-12-31 13:30:00 IST
+
+- **Progression**: `14b7626` --> `3f061bd` --> `699f6d2` --> `2e3d8a9`
+- **Previous Commit Hash**: `14b7626`
+- **New Commit Hash**: `2e3d8a9`
+- **Timestamp (IST)**: `2026-12-31 13:30:00 IST`
+- **Milestone**: `Phases 11–15 — Service Details, Scenario Types, Checklist Filters, Saved Management & Readiness Tracking`
+
+### Progression Summary
+Upgraded `ServiceDetailScreen` with explicit **Eligibility**, **Application Modes**, copyable **Official Portal Links**, and a **Verification Required** notice flagging indicative fees/timelines/rules.
+Added `ScenarioType` (`New Application`, `Correction`, `Renewal`, `Replacement`) with filter chips, expanding the catalogue to **14 services / 28 scenarios** (added Aadhaar PVC Replacement and Voter ID Lost/Damaged EPIC Replacement).
+Split interactive checklist filters into **All**, **Mandatory**, **Conditional**, **Optional**, **Missing**, and **Ready** with live item counts, plus mandatory readiness progress bars on both detail and summary cards.
+Added saved checklist renaming (`customTitle`), `ServiceCatalog.resolveTarget` canonical identifier lookup, safe orphan fallback cards with removal, and mandatory-based **All**, **In Progress**, and **Ready** saved checklist filters.
+Verified `flutter analyze` with **0 issues** and `flutter test` with **28/28 tests passing**.
+
+### Keylogger Report
+Local keylogger log files exist in `setup/keylogger/Windows/logs/` and are ignored by Git.
+In accordance with repository privacy rules, keylogger log contents were not read or committed.
+
+---
+
 ## [18739fc] - 2026-12-31 13:10:00 IST
 
 - **Progression**: `a938440` --> `000509a` --> `b773785` --> `4e8d2c9` --> `4619c65` --> `18739fc`
