@@ -4,6 +4,27 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [18739fc] - 2026-12-31 13:10:00 IST
+
+- **Progression**: `a938440` --> `000509a` --> `b773785` --> `4e8d2c9` --> `4619c65` --> `18739fc`
+- **Previous Commit Hash**: `a938440`
+- **New Commit Hash**: `18739fc`
+- **Timestamp (IST)**: `2026-12-31 13:10:00 IST`
+- **Milestone**: `Phases 6–10 — Splash, Onboarding, Home Dashboard, Navigation, Expanded Catalogue & Search/Filters`
+
+### Progression Summary
+Added `SplashScreen` and 3-step `OnboardingScreen` explaining Docura's purpose, scenario-based checklists, and progress tracking, with completion saved locally (`docura_onboarding_v1`).
+Upgraded `DashboardScreen` with interactive Service Categories, Popular Services, Saved Checklist access, and Document Preparation Guidance, wrapped in `ResponsiveContainer`.
+Updated bottom navigation labels to **Home**, **Explore**, **My Checklists**, and **Guide & Info**, preserving state via `IndexedStack` and returning to Home on system back via `PopScope`.
+Expanded the catalogue to **14 services / 26 scenarios** (renaming **Community / Caste Certificate** and adding **Nativity Certificate** and **Legal Heir Certificate**), plus persisted recent searches (`docura_recent_searches_v1`), category/application-mode/saved filters, reset controls, responsive 2-column grid, and `StatusBadge` ellipsis safety.
+Verified `flutter analyze` with **0 issues** and `flutter test` with **22/22 tests passing**.
+
+### Keylogger Report
+Local keylogger log files exist in `setup/keylogger/Windows/logs/` and are ignored by Git.
+In accordance with repository privacy rules, keylogger log contents were not read or committed.
+
+---
+
 ## [7115c2f] - 2026-12-31 12:51:00 IST
 
 - **Progression**: `d9e7d12` --> `8362130` --> `37ce184` --> `1e7bba6` --> `7115c2f`
