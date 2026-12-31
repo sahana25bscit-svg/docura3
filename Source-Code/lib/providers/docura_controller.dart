@@ -11,7 +11,7 @@ import '../services/storage_service.dart';
 import '../utils/readiness_utils.dart';
 
 class DocuraController extends ChangeNotifier {
-  DocuraController({required DocuraStorage storage}) : _storage = storage;
+  DocuraController({required this._storage});
 
   final DocuraStorage _storage;
 

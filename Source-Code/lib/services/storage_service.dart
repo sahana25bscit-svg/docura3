@@ -24,7 +24,7 @@ abstract interface class DocuraStorage {
 }
 
 class SharedPrefsStorageService implements DocuraStorage {
-  SharedPrefsStorageService({SharedPreferences? prefs}) : _prefs = prefs;
+  SharedPrefsStorageService({this._prefs});
 
   SharedPreferences? _prefs;
 
