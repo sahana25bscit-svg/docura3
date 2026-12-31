@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [v1.0.0-final] - 2026-12-31 15:40:00 IST
+
+- **Progression**: `4cd972f` --> `Phases 16–20` --> `Phases 21–23` --> `Phases 24–25 (Final Release)`
+- **Previous Milestone Hash**: `4cd972f`
+- **Timestamp (IST)**: `2026-12-31 15:40:00 IST`
+- **Milestone**: `Phases 16–25 — Personal Notes, Offline Persistence, Glossary, Verified India/TN Sources, Privacy, Accessibility, Optimization, Tests & Final Release APK`
+
+### Progression Summary
+Added checklist-level personal preparation notes with local `PrivacyGuard` warnings (Aadhaar/PAN/OTP/password detection, strictly on-device), included them in plain-text exports, and verified cold-restart offline persistence via `SharedPreferences.setMockInitialValues`.
+Verified authoritative Indian and Tamil Nadu government portals on `31 Dec 2026` (updated Aadhaar update fee to `₹75`, added TN e-Sevai `REV-101/102/103` & Legal Heir references, documented in `docs/GOVERNMENT_SOURCES.md`), added searchable 16-term `GlossaryScreen`, and added `PrivacyTransparencyScreen` with independent-app disclaimer and zero-permissions audit.
+Refined accessibility and responsiveness (`ResponsiveContainer` across Guide/Article/Settings, removed raw `serviceId` leak in orphan delete dialog, crisp `600ms` splash delay, graceful storage error fallback in `DocuraController`, verified `1.3×` Extra Large text scale).
+Verified `flutter analyze` (**0 issues**), `flutter test` (**36/36 passed**), and `flutter build apk --release` (**49.3 MB** / `51,701,759 bytes`, icon font tree-shaken **99.1%**, kept gitignored in `apk/docura-1.0.0.apk`).
+
+### Keylogger Report
+Local keylogger log files exist in `setup/keylogger/Windows/logs/` and are ignored by Git.
+In accordance with repository privacy rules, keylogger log contents were not read or committed.
+
+---
+
 ## [2e3d8a9] - 2026-12-31 13:30:00 IST
 
 - **Progression**: `14b7626` --> `3f061bd` --> `699f6d2` --> `2e3d8a9`
