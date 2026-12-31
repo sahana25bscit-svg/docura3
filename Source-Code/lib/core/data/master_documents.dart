@@ -94,9 +94,9 @@ const List<MasterDocument> kMasterDocuments = [
   ),
   MasterDocument(
     id: 'caste_cert',
-    title: 'Caste / Community Certificate',
+    title: 'Community / Caste Certificate',
     category: 'Revenue Certificate',
-    description: 'SC/ST/OBC certificate issued by competent state revenue authority.',
+    description: 'SC/ST/OBC/MBC community certificate issued by competent state revenue authority.',
     commonlyUsedFor: 'Admissions, Government exams, Scholarships',
   ),
 ];

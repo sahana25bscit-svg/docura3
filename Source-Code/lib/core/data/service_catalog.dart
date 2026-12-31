@@ -50,7 +50,7 @@ abstract final class ServiceCatalog {
     ServiceCategory(
       id: 'certificates',
       title: 'Certificates',
-      subtitle: 'Income, Caste, Domicile',
+      subtitle: 'Community, Income, Nativity, Legal Heir',
       icon: Icons.workspace_premium_outlined,
       accentColor: AppColors.catCertificates,
     ),
