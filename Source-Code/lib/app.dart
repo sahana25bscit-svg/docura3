@@ -168,6 +168,8 @@ class _DocuraAppState extends State<DocuraApp> {
           GuideScreen(
             onOpenArticle: (article) =>
                 AppRoutes.openArticle(homeContext, article),
+            onOpenGlossary: () => AppRoutes.openGlossary(homeContext),
+            onOpenPrivacy: () => AppRoutes.openPrivacy(homeContext),
             onOpenSettings: () =>
                 AppRoutes.openSettings(homeContext, _controller),
             onOpenWallet: () => AppRoutes.openWallet(homeContext, _controller),

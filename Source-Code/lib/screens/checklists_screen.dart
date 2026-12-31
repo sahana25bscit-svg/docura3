@@ -270,7 +270,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
                                 onPressed: () => _confirmDelete(
                                   progress.serviceId,
                                   progress.scenarioId,
-                                  progress.customTitle ?? progress.serviceId,
+                                  progress.customTitle ?? 'Unavailable service',
                                 ),
                                 child: const Text('Remove'),
                               ),

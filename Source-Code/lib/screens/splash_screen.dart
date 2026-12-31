@@ -6,7 +6,11 @@ import '../theme/app_spacing.dart';
 
 /// Branded offline-first splash screen shown while Docura initializes local state.
 class SplashScreen extends StatefulWidget {
-  const SplashScreen({super.key, this.onFinished, this.delay = const Duration(milliseconds: 900)});
+  const SplashScreen({
+    super.key,
+    this.onFinished,
+    this.delay = const Duration(milliseconds: 600),
+  });
 
   final VoidCallback? onFinished;
   final Duration delay;

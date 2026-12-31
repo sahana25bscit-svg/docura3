@@ -70,21 +70,34 @@ class DocuraController extends ChangeNotifier {
 
   Future<void> init() async {
     if (_isLoaded) return;
-    _checklists = await _storage.loadChecklists();
-    _wallet = await _storage.loadWallet();
-    _bookmarks = await _storage.loadBookmarks();
-    _settings = await _storage.loadSettings();
-    _onboardingComplete = await _storage.loadOnboardingComplete();
-    _recentSearches = await _storage.loadRecentSearches();
-    _isLoaded = true;
-    notifyListeners();
+    try {
+      _checklists = await _storage.loadChecklists();
+      _wallet = await _storage.loadWallet();
+      _bookmarks = await _storage.loadBookmarks();
+      _settings = await _storage.loadSettings();
+      _onboardingComplete = await _storage.loadOnboardingComplete();
+      _recentSearches = await _storage.loadRecentSearches();
+    } catch (e) {
+      debugPrint('Docura storage load fallback: $e');
+    } finally {
+      _isLoaded = true;
+      notifyListeners();
+    }
+  }
+
+  Future<void> _persistSafely(Future<void> Function() task) async {
+    try {
+      await task();
+    } catch (e) {
+      debugPrint('Docura storage save skipped: $e');
+    }
   }
 
   Future<void> completeOnboarding() async {
     if (_onboardingComplete) return;
     _onboardingComplete = true;
     notifyListeners();
-    await _storage.saveOnboardingComplete(true);
+    await _persistSafely(() => _storage.saveOnboardingComplete(true));
   }
 
   Future<void> addRecentSearch(String rawQuery) async {
@@ -96,7 +109,7 @@ class DocuraController extends ChangeNotifier {
     ].take(8).toList();
     _recentSearches = next;
     notifyListeners();
-    await _storage.saveRecentSearches(_recentSearches);
+    await _persistSafely(() => _storage.saveRecentSearches(_recentSearches));
   }
 
   Future<void> removeRecentSearch(String query) async {
@@ -104,14 +117,14 @@ class DocuraController extends ChangeNotifier {
     if (next.length == _recentSearches.length) return;
     _recentSearches = next;
     notifyListeners();
-    await _storage.saveRecentSearches(_recentSearches);
+    await _persistSafely(() => _storage.saveRecentSearches(_recentSearches));
   }
 
   Future<void> clearRecentSearches() async {
     if (_recentSearches.isEmpty) return;
     _recentSearches = [];
     notifyListeners();
-    await _storage.saveRecentSearches(const []);
+    await _persistSafely(() => _storage.saveRecentSearches(const []));
   }
 
   ChecklistProgress? getChecklist(String serviceId, String scenarioId) {
@@ -246,6 +259,25 @@ class DocuraController extends ChangeNotifier {
     notifyListeners();
     await _storage.saveChecklists(_checklists);
     return added;
+  }
+
+  Future<void> saveChecklistNote({
+    required GovService service,
+    required ServiceScenario scenario,
+    required String note,
+  }) async {
+    final current = await startOrGetChecklist(
+      service: service,
+      scenario: scenario,
+      syncFromWallet: false,
+    );
+    final updated = current.copyWith(
+      preparationNote: note.trim(),
+      updatedAt: DateTime.now(),
+    );
+    _checklists = {..._checklists, updated.key: updated};
+    notifyListeners();
+    await _storage.saveChecklists(_checklists);
   }
 
   Future<void> saveDocumentNote({

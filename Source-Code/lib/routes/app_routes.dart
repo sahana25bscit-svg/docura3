@@ -6,8 +6,10 @@ import '../models/service_scenario.dart';
 import '../providers/docura_controller.dart';
 import '../screens/checklist_detail_screen.dart';
 import '../screens/document_wallet_screen.dart';
+import '../screens/glossary_screen.dart';
 import '../screens/guide_article_screen.dart';
 import '../screens/next_steps_screen.dart';
+import '../screens/privacy_transparency_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/settings_screen.dart';
@@ -110,6 +112,22 @@ abstract final class AppRoutes {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
         builder: (_) => GuideArticleScreen(article: article),
+      ),
+    );
+  }
+
+  static void openGlossary(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const GlossaryScreen(),
+      ),
+    );
+  }
+
+  static void openPrivacy(BuildContext context) {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(
+        builder: (_) => const PrivacyTransparencyScreen(),
       ),
     );
   }

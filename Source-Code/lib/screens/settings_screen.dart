@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../core/constants.dart';
 import '../core/enums.dart';
 import '../providers/docura_controller.dart';
+import '../routes/app_routes.dart';
 import '../theme/app_colors.dart';
 import '../widgets/privacy_banner.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/section_header.dart';
 
 class SettingsScreen extends StatelessWidget {
@@ -53,9 +55,12 @@ class SettingsScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: const Text('Settings & Accessibility')),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-        children: [
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 8, bottom: 28),
+        child: ResponsiveContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           const SectionHeader(
             title: 'Appearance',
             subtitle: 'Choose a comfortable theme',
@@ -170,14 +175,31 @@ class SettingsScreen extends StatelessWidget {
           ),
           const SizedBox(height: 10),
           Card(
-            child: ListTile(
-              leading: const Icon(
-                Icons.delete_forever_outlined,
-                color: AppColors.danger,
-              ),
-              title: const Text('Clear all saved data'),
-              subtitle: const Text('Reset checklists, Wallet, notes & bookmarks'),
-              onTap: () => _confirmClearAll(context),
+            child: Column(
+              children: [
+                ListTile(
+                  leading: Icon(
+                    Icons.verified_user_outlined,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                  title: const Text('Privacy, Sources & Disclaimer'),
+                  subtitle: const Text(
+                    'Independent app statement, permissions & verified links',
+                  ),
+                  trailing: const Icon(Icons.chevron_right_rounded),
+                  onTap: () => AppRoutes.openPrivacy(context),
+                ),
+                const Divider(height: 1, indent: 16, endIndent: 16),
+                ListTile(
+                  leading: const Icon(
+                    Icons.delete_forever_outlined,
+                    color: AppColors.danger,
+                  ),
+                  title: const Text('Clear all saved data'),
+                  subtitle: const Text('Reset checklists, Wallet, notes & bookmarks'),
+                  onTap: () => _confirmClearAll(context),
+                ),
+              ],
             ),
           ),
           const SizedBox(height: 14),
@@ -205,7 +227,9 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }

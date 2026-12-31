@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/guide_article.dart';
 import '../theme/app_colors.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/status_badge.dart';
 
 class GuideArticleScreen extends StatelessWidget {
@@ -19,9 +20,12 @@ class GuideArticleScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(title: Text(article.category)),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 8, 18, 28),
-        children: [
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(top: 8, bottom: 28),
+        child: ResponsiveContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
           Wrap(
             spacing: 8,
             children: [
@@ -77,7 +81,9 @@ class GuideArticleScreen extends StatelessWidget {
               ),
             ),
           ),
-        ],
+            ],
+          ),
+        ),
       ),
     );
   }
