@@ -43,6 +43,14 @@ abstract final class ExportFormatter {
       }
     }
 
+    final prepNote = progress.preparationNote.trim();
+    if (prepNote.isNotEmpty) {
+      buffer
+        ..writeln('----------------------------------------')
+        ..writeln('PERSONAL PREPARATION NOTE')
+        ..writeln(prepNote);
+    }
+
     buffer
       ..writeln('----------------------------------------')
       ..writeln('NEXT STEPS');

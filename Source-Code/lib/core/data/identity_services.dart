@@ -15,7 +15,7 @@ const List<GovService> kIdentityAndTravelServices = [
         'Enroll for a new Aadhaar number or update your address, name, date of birth, or linked mobile number.',
     eligibility: 'Any resident of India (including children and senior citizens) who has resided in India for 182 days or more in the past 12 months.',
     processingTime: '7–30 days',
-    feeRange: 'Free (new) / ₹50–₹100 (update)',
+    feeRange: 'Free (new) / ₹75 (demographic update)',
     validity: 'Lifetime (recommended update every 10 yrs)',
     portalName: 'myaadhaar.uidai.gov.in',
     helpline: '1947',
@@ -116,7 +116,7 @@ const List<GovService> kIdentityAndTravelServices = [
         summary: 'Update your residential address online via myAadhaar when your mobile is linked.',
         mode: ApplicationMode.online,
         scenarioType: ScenarioType.correction,
-        feeNote: '₹50 online fee (non-refundable)',
+        feeNote: '₹75 demographic update fee (verified 31 Dec 2026)',
         timelineNote: 'Usually approved within 5–10 working days',
         requirements: [
           DocumentItem(
@@ -160,7 +160,7 @@ const List<GovService> kIdentityAndTravelServices = [
           NextStep(
             stepNumber: 3,
             title: 'Pay Fee & Save SRN',
-            description: 'Pay ₹50 via UPI/Card and keep the Service Request Number (SRN) to track approval.',
+            description: 'Pay ₹75 via UPI/Card and keep the Service Request Number (SRN) to track approval.',
             locationOrPortal: 'myaadhaar.uidai.gov.in',
             estimatedTime: '3 mins',
             mode: ApplicationMode.online,

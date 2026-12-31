@@ -55,3 +55,35 @@ class FaqItem {
   final String answer;
   final List<String> tags;
 }
+
+class GlossaryTerm {
+  const GlossaryTerm({
+    required this.term,
+    required this.shortMeaning,
+    required this.example,
+    required this.category,
+  });
+
+  final String term;
+  final String shortMeaning;
+  final String example;
+  final String category;
+}
+
+class VerifiedSource {
+  const VerifiedSource({
+    required this.service,
+    required this.authority,
+    required this.portalUrl,
+    required this.helpline,
+    required this.verifiedDate,
+    required this.notes,
+  });
+
+  final String service;
+  final String authority;
+  final String portalUrl;
+  final String helpline;
+  final String verifiedDate;
+  final String notes;
+}

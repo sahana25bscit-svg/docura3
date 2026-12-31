@@ -10,6 +10,7 @@ class ChecklistProgress {
     required this.createdAt,
     required this.updatedAt,
     this.customTitle,
+    this.preparationNote = '',
   });
 
   final String serviceId;
@@ -20,6 +21,7 @@ class ChecklistProgress {
   final DateTime createdAt;
   final DateTime updatedAt;
   final String? customTitle;
+  final String preparationNote;
 
   String get key => makeKey(serviceId, scenarioId);
 
@@ -33,6 +35,7 @@ class ChecklistProgress {
     DateTime? updatedAt,
     String? customTitle,
     bool clearCustomTitle = false,
+    String? preparationNote,
   }) {
     return ChecklistProgress(
       serviceId: serviceId,
@@ -43,6 +46,7 @@ class ChecklistProgress {
       createdAt: createdAt,
       updatedAt: updatedAt ?? this.updatedAt,
       customTitle: clearCustomTitle ? null : (customTitle ?? this.customTitle),
+      preparationNote: preparationNote ?? this.preparationNote,
     );
   }
 
@@ -56,6 +60,8 @@ class ChecklistProgress {
         'updatedAt': updatedAt.toIso8601String(),
         if (customTitle != null && customTitle!.trim().isNotEmpty)
           'customTitle': customTitle!.trim(),
+        if (preparationNote.trim().isNotEmpty)
+          'preparationNote': preparationNote.trim(),
       };
 
   factory ChecklistProgress.fromJson(Map<String, dynamic> json) {
@@ -73,6 +79,7 @@ class ChecklistProgress {
       createdAt: DateTime.tryParse(json['createdAt'] as String? ?? '') ?? now,
       updatedAt: DateTime.tryParse(json['updatedAt'] as String? ?? '') ?? now,
       customTitle: (rawTitle == null || rawTitle.isEmpty) ? null : rawTitle,
+      preparationNote: (json['preparationNote'] as String? ?? '').trim(),
     );
   }
 }

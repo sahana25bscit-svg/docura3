@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../core/enums.dart';
 import '../models/document_item.dart';
 import '../theme/app_colors.dart';
+import '../utils/privacy_guard.dart';
 import 'status_badge.dart';
 
 class DocumentDetailSheet extends StatefulWidget {
@@ -200,10 +201,33 @@ class _DocumentDetailSheetState extends State<DocumentDetailSheet> {
             TextField(
               controller: _noteController,
               maxLines: 2,
+              onChanged: (_) => setState(() {}),
               decoration: const InputDecoration(
                 hintText: 'e.g., Need 2 photocopies, kept in blue folder',
               ),
             ),
+            if (PrivacyGuard.warningFor(_noteController.text) != null) ...[
+              const SizedBox(height: 8),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.shield_outlined,
+                    size: 15,
+                    color: AppColors.warning,
+                  ),
+                  const SizedBox(width: 6),
+                  Expanded(
+                    child: Text(
+                      PrivacyGuard.warningFor(_noteController.text)!,
+                      style: textTheme.bodySmall?.copyWith(
+                        color: AppColors.warning,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
             const SizedBox(height: 16),
             Row(
               children: [

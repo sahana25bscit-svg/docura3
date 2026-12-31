@@ -8,6 +8,7 @@ import '../models/service_scenario.dart';
 import '../providers/docura_controller.dart';
 import '../theme/app_colors.dart';
 import '../theme/app_spacing.dart';
+import '../utils/privacy_guard.dart';
 import '../utils/readiness_utils.dart';
 import '../widgets/document_detail_sheet.dart';
 import '../widgets/document_tile.dart';
@@ -66,6 +67,110 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
     );
     if (mounted) {
       setState(() => _initializing = false);
+    }
+  }
+
+  Future<void> _editPreparationNote(ChecklistProgress progress) async {
+    final textController =
+        TextEditingController(text: progress.preparationNote);
+    String? warning = PrivacyGuard.warningFor(textController.text);
+
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => StatefulBuilder(
+        builder: (ctx, setDialogState) => AlertDialog(
+          title: const Text('My Preparation Note'),
+          content: SingleChildScrollView(
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Save reminders like appointment dates, photocopies needed, or which folder holds your papers. '
+                  'Never enter Aadhaar, PAN, Passport numbers, OTPs, or passwords.',
+                  style: Theme.of(ctx).textTheme.bodySmall,
+                ),
+                const SizedBox(height: 12),
+                TextField(
+                  controller: textController,
+                  maxLines: 4,
+                  onChanged: (value) {
+                    setDialogState(() {
+                      warning = PrivacyGuard.warningFor(value);
+                    });
+                  },
+                  decoration: const InputDecoration(
+                    hintText:
+                        'e.g., Visit Taluk e-Sevai on Tuesday morning with 2 A4 copies',
+                  ),
+                ),
+                if (warning != null) ...[
+                  const SizedBox(height: 10),
+                  Container(
+                    padding: const EdgeInsets.all(10),
+                    decoration: BoxDecoration(
+                      color: AppColors.warning.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const Icon(
+                          Icons.shield_outlined,
+                          size: 16,
+                          color: AppColors.warning,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            warning!,
+                            style: Theme.of(ctx).textTheme.bodySmall,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ],
+            ),
+          ),
+          actions: [
+            if (progress.preparationNote.isNotEmpty)
+              TextButton(
+                onPressed: () => Navigator.pop(ctx, ''),
+                child: const Text('Clear'),
+              ),
+            TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Cancel'),
+            ),
+            FilledButton(
+              onPressed: () => Navigator.pop(ctx, textController.text),
+              child: const Text('Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    textController.dispose();
+
+    if (saved != null) {
+      await widget.controller.saveChecklistNote(
+        service: widget.service,
+        scenario: widget.scenario,
+        note: saved,
+      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(
+              saved.trim().isEmpty
+                  ? 'Preparation note cleared.'
+                  : 'Preparation note saved offline.',
+            ),
+          ),
+        );
+      }
     }
   }
 
@@ -419,6 +524,63 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                         ),
                       ),
                     ],
+                  ),
+                ),
+              ),
+              const SizedBox(height: 12),
+              Card(
+                clipBehavior: Clip.antiAlias,
+                child: InkWell(
+                  onTap: () => _editPreparationNote(progress),
+                  child: Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Container(
+                          width: 38,
+                          height: 38,
+                          decoration: BoxDecoration(
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primary
+                                .withValues(alpha: 0.1),
+                            borderRadius: BorderRadius.circular(10),
+                          ),
+                          child: Icon(
+                            progress.preparationNote.isNotEmpty
+                                ? Icons.sticky_note_2_rounded
+                                : Icons.note_add_outlined,
+                            color: Theme.of(context).colorScheme.primary,
+                            size: 20,
+                          ),
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                'My Preparation Note (Offline)',
+                                style: Theme.of(context).textTheme.titleSmall,
+                              ),
+                              const SizedBox(height: 3),
+                              Text(
+                                progress.preparationNote.isNotEmpty
+                                    ? progress.preparationNote
+                                    : 'Tap to add appointment reminders or folder notes. Never enter ID numbers or OTPs.',
+                                style: Theme.of(context).textTheme.bodySmall,
+                              ),
+                            ],
+                          ),
+                        ),
+                        Icon(
+                          Icons.edit_outlined,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.onSurfaceVariant,
+                        ),
+                      ],
+                    ),
                   ),
                 ),
               ),
