@@ -9,6 +9,8 @@ abstract final class AppConstants {
   static const String keyWallet = 'docura_wallet_v1';
   static const String keyBookmarks = 'docura_bookmarks_v1';
   static const String keySettings = 'docura_settings_v1';
+  static const String keyOnboardingComplete = 'docura_onboarding_v1';
+  static const String keyRecentSearches = 'docura_recent_searches_v1';
 
   // Text scale presets for accessibility
   static const double scaleNormal = 1.0;

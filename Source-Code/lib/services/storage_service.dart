@@ -20,6 +20,12 @@ abstract interface class DocuraStorage {
   Future<AppSettings> loadSettings();
   Future<void> saveSettings(AppSettings settings);
 
+  Future<bool> loadOnboardingComplete();
+  Future<void> saveOnboardingComplete(bool completed);
+
+  Future<List<String>> loadRecentSearches();
+  Future<void> saveRecentSearches(List<String> queries);
+
   Future<void> clearAll();
 }
 
@@ -129,11 +135,37 @@ class SharedPrefsStorageService implements DocuraStorage {
   }
 
   @override
+  Future<bool> loadOnboardingComplete() async {
+    final prefs = await _instance();
+    return prefs.getBool(AppConstants.keyOnboardingComplete) ?? false;
+  }
+
+  @override
+  Future<void> saveOnboardingComplete(bool completed) async {
+    final prefs = await _instance();
+    await prefs.setBool(AppConstants.keyOnboardingComplete, completed);
+  }
+
+  @override
+  Future<List<String>> loadRecentSearches() async {
+    final prefs = await _instance();
+    return List<String>.from(prefs.getStringList(AppConstants.keyRecentSearches) ?? const []);
+  }
+
+  @override
+  Future<void> saveRecentSearches(List<String> queries) async {
+    final prefs = await _instance();
+    await prefs.setStringList(AppConstants.keyRecentSearches, queries);
+  }
+
+  @override
   Future<void> clearAll() async {
     final prefs = await _instance();
     await prefs.remove(AppConstants.keyChecklists);
     await prefs.remove(AppConstants.keyWallet);
     await prefs.remove(AppConstants.keyBookmarks);
     await prefs.remove(AppConstants.keySettings);
+    await prefs.remove(AppConstants.keyRecentSearches);
+    await prefs.remove(AppConstants.keyOnboardingComplete);
   }
 }

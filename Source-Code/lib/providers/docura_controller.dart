@@ -16,12 +16,16 @@ class DocuraController extends ChangeNotifier {
   final DocuraStorage _storage;
 
   bool _isLoaded = false;
+  bool _onboardingComplete = false;
+  List<String> _recentSearches = [];
   Map<String, ChecklistProgress> _checklists = {};
   Map<String, WalletEntry> _wallet = {};
   Set<String> _bookmarks = {};
   AppSettings _settings = const AppSettings();
 
   bool get isLoaded => _isLoaded;
+  bool get onboardingComplete => _onboardingComplete;
+  List<String> get recentSearches => List.unmodifiable(_recentSearches);
   Map<String, ChecklistProgress> get checklists => Map.unmodifiable(_checklists);
   Map<String, WalletEntry> get wallet => Map.unmodifiable(_wallet);
   Set<String> get bookmarks => Set.unmodifiable(_bookmarks);
@@ -70,8 +74,44 @@ class DocuraController extends ChangeNotifier {
     _wallet = await _storage.loadWallet();
     _bookmarks = await _storage.loadBookmarks();
     _settings = await _storage.loadSettings();
+    _onboardingComplete = await _storage.loadOnboardingComplete();
+    _recentSearches = await _storage.loadRecentSearches();
     _isLoaded = true;
     notifyListeners();
+  }
+
+  Future<void> completeOnboarding() async {
+    if (_onboardingComplete) return;
+    _onboardingComplete = true;
+    notifyListeners();
+    await _storage.saveOnboardingComplete(true);
+  }
+
+  Future<void> addRecentSearch(String rawQuery) async {
+    final query = rawQuery.trim();
+    if (query.length < 2) return;
+    final next = [
+      query,
+      ..._recentSearches.where((q) => q.toLowerCase() != query.toLowerCase()),
+    ].take(8).toList();
+    _recentSearches = next;
+    notifyListeners();
+    await _storage.saveRecentSearches(_recentSearches);
+  }
+
+  Future<void> removeRecentSearch(String query) async {
+    final next = _recentSearches.where((q) => q != query).toList();
+    if (next.length == _recentSearches.length) return;
+    _recentSearches = next;
+    notifyListeners();
+    await _storage.saveRecentSearches(_recentSearches);
+  }
+
+  Future<void> clearRecentSearches() async {
+    if (_recentSearches.isEmpty) return;
+    _recentSearches = [];
+    notifyListeners();
+    await _storage.saveRecentSearches(const []);
   }
 
   ChecklistProgress? getChecklist(String serviceId, String scenarioId) {
@@ -314,6 +354,8 @@ class DocuraController extends ChangeNotifier {
     _checklists = {};
     _wallet = {};
     _bookmarks = {};
+    _recentSearches = [];
+    _onboardingComplete = false;
     _settings = const AppSettings();
     notifyListeners();
     await _storage.clearAll();
