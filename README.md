@@ -55,7 +55,13 @@ Docura is an offline-first mobile application built with Flutter and Dart that h
 │       ├── theme/          # Civic Material 3 palette, typography, light/dark themes
 │       ├── utils/          # Readiness calculator, export formatter, date helpers
 │       └── widgets/        # Reusable accessible cards, rings, badges, sheets & timeline
-├── docs/                   # Project understanding & service taxonomy docs
+├── docs/                   # Phase specifications & architecture docs
+│   ├── PROJECT_UNDERSTANDING.md  # Phase 1 — Problem, personas & user flows
+│   ├── REQUIREMENT_ANALYSIS.md   # Phase 2 — FR/NFR, journeys, privacy & accessibility
+│   ├── PROJECT_SETUP.md          # Phase 3 — Flutter setup, deps & best practices
+│   ├── SYSTEM_ARCHITECTURE.md    # Phase 4 — Layered modular offline architecture
+│   ├── DESIGN_SYSTEM.md          # Phase 5 — Colours, typography, spacing & components
+│   └── SERVICE_TAXONOMY.md       # Indian service checklist taxonomy
 ├── apk/                    # Release build destination notes
 ├── IMPLEMENTATION_PLAN.md  # Full architecture & roadmap
 ├── CHANGELOG.md            # Commit progression summary
@@ -86,8 +92,8 @@ flutter build appbundle --release
 
 | Check | Command | Result |
 | --- | --- | --- |
-| Static Analysis | `flutter analyze` | **PASS** — `No issues found! (ran in 3.7s)` |
-| Unit, Catalog, Controller & Widget Tests | `flutter test` | **PASS** — `15/15 tests passed` |
+| Static Analysis | `flutter analyze` | **PASS** — `No issues found! (ran in 3.4s)` |
+| Unit, Catalog, Controller, Design & Widget Tests | `flutter test` | **PASS** — `18/18 tests passed` |
 | Offline First & Privacy | Code audit | Zero network calls; no ID numbers or scans stored |
 
 ---
