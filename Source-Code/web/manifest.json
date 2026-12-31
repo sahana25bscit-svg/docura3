@@ -1,11 +1,11 @@
 {
-    "name": "rainwater_calculator",
-    "short_name": "rainwater_calculator",
+    "name": "Docura",
+    "short_name": "Docura",
     "start_url": ".",
     "display": "standalone",
-    "background_color": "#0175C2",
-    "theme_color": "#0175C2",
-    "description": "A new Flutter project.",
+    "background_color": "#0B5D6B",
+    "theme_color": "#0B5D6B",
+    "description": "Offline-first document checklist and guidance for Indian government services.",
     "orientation": "portrait-primary",
     "prefer_related_applications": false,
     "icons": [
