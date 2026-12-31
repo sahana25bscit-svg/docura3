@@ -13,6 +13,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'civic_voting',
     description:
         'Register as a new voter (Form 6), shift constituency address, or correct details (Form 8).',
+    eligibility: 'Indian citizens aged 18 years or above on the qualifying date, ordinarily residing in the constituency.',
     processingTime: '15–45 days',
     feeRange: 'Free',
     validity: 'Lifetime (update on address shift)',
@@ -93,6 +94,7 @@ const List<GovService> kCivicAndWelfareServices = [
         title: 'Address Shift / Correction (Form 8)',
         summary: 'Correct name, photo, DOB, or move your Voter ID to a new address.',
         mode: ApplicationMode.online,
+        scenarioType: ScenarioType.correction,
         feeNote: 'Free',
         timelineNote: '15–30 days',
         requirements: [
@@ -133,6 +135,53 @@ const List<GovService> kCivicAndWelfareServices = [
         ],
         commonMistakes: [
           'Entering mismatched constituency details when shifting residences.',
+        ],
+      ),
+      ServiceScenario(
+        id: 'voter_replacement',
+        title: 'Lost / Damaged EPIC Replacement',
+        summary: 'Order a replacement Voter ID card via Form 8 without changing existing details.',
+        mode: ApplicationMode.online,
+        scenarioType: ScenarioType.replacement,
+        feeNote: 'Free of cost via Voters’ Services Portal',
+        timelineNote: '15–30 days for printed card dispatch',
+        requirements: [
+          DocumentItem(
+            id: 'vot_rep_epic',
+            masterDocId: 'voter_id',
+            title: 'Existing EPIC Number',
+            subtitle: 'Found on old card copy, electoral roll PDF, or SMS alert.',
+            requirementLevel: RequirementLevel.mandatory,
+            formats: [DocumentFormat.digital],
+          ),
+          DocumentItem(
+            id: 'vot_rep_fir',
+            title: 'Lost Card FIR / Self-Declaration',
+            subtitle: 'Required in some constituencies when reporting a lost card.',
+            requirementLevel: RequirementLevel.conditional,
+            formats: [DocumentFormat.digital],
+          ),
+        ],
+        nextSteps: [
+          NextStep(
+            stepNumber: 1,
+            title: 'Open Form 8 → Issue of Replacement EPIC',
+            description: 'Log in to voters.eci.gov.in, pick Replacement EPIC, select reason (Lost/Destroyed), and submit.',
+            locationOrPortal: 'voters.eci.gov.in',
+            estimatedTime: '10 mins',
+            mode: ApplicationMode.online,
+          ),
+          NextStep(
+            stepNumber: 2,
+            title: 'Track Dispatch & Download e-EPIC',
+            description: 'Use the digital e-EPIC immediately while the printed card arrives by post.',
+            locationOrPortal: 'voters.eci.gov.in / Speed Post',
+            estimatedTime: '15–30 days',
+            mode: ApplicationMode.online,
+          ),
+        ],
+        commonMistakes: [
+          'Filing a brand-new Form 6 instead of requesting a Replacement EPIC under Form 8.',
         ],
       ),
     ],
@@ -296,6 +345,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'certificates',
     description:
         'Official proof of annual family income required for scholarships, fee waivers, EWS quota, and schemes.',
+    eligibility: 'Residents of the issuing state/UT whose household income falls under the required scholarship or scheme slab.',
     processingTime: '7–21 days',
     feeRange: '₹20–₹100 (varies by state)',
     validity: '1–5 years (state-dependent)',
@@ -386,6 +436,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'certificates',
     description:
         'Official SC/ST/OBC/MBC community certificate required for education admissions, scholarships, and government jobs.',
+    eligibility: 'Citizens belonging to a notified SC/ST/OBC/MBC community residing in the issuing state.',
     processingTime: '10–30 days',
     feeRange: '₹20–₹100',
     validity: 'Lifetime (OBC Non-Creamy Layer renewed periodically)',
@@ -549,6 +600,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'civic_voting',
     description:
         'Register a newborn birth within 21 days or apply for delayed birth registration.',
+    eligibility: 'Every birth occurring in India must be registered by hospital, parents, or guardian at the local registrar.',
     processingTime: '5–30 days',
     feeRange: 'Free (within 21 days) / ₹10–₹100 late fee',
     validity: 'Lifetime',
@@ -848,6 +900,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'certificates',
     description:
         'Proves a citizen’s native place or continuous residence in a state/district for admissions, scholarships, and state quota benefits.',
+    eligibility: 'Citizens born in the state or residing continuously for the state-prescribed duration (typically 5–15 years).',
     processingTime: '7–21 days',
     feeRange: '₹20–₹100 (varies by state)',
     validity: 'Usually Lifetime (some admissions ask recent copy)',
@@ -1012,6 +1065,7 @@ const List<GovService> kCivicAndWelfareServices = [
     categoryId: 'certificates',
     description:
         'Officially identifies surviving legal heirs of a deceased person for bank claims, pension, insurance, or property mutation.',
+    eligibility: 'Spouse, children, or parents (Class-I legal heirs) of a deceased citizen residing within the Taluk jurisdiction.',
     processingTime: '15–45 days',
     feeRange: '₹20–₹200 (varies by state)',
     validity: 'Lifetime (subject to court succession rules)',

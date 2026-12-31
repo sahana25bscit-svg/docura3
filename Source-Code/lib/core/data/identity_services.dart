@@ -13,6 +13,7 @@ const List<GovService> kIdentityAndTravelServices = [
     categoryId: 'identity_tax',
     description:
         'Enroll for a new Aadhaar number or update your address, name, date of birth, or linked mobile number.',
+    eligibility: 'Any resident of India (including children and senior citizens) who has resided in India for 182 days or more in the past 12 months.',
     processingTime: '7–30 days',
     feeRange: 'Free (new) / ₹50–₹100 (update)',
     validity: 'Lifetime (recommended update every 10 yrs)',
@@ -114,6 +115,7 @@ const List<GovService> kIdentityAndTravelServices = [
         title: 'Address Update',
         summary: 'Update your residential address online via myAadhaar when your mobile is linked.',
         mode: ApplicationMode.online,
+        scenarioType: ScenarioType.correction,
         feeNote: '₹50 online fee (non-refundable)',
         timelineNote: 'Usually approved within 5–10 working days',
         requirements: [
@@ -174,6 +176,7 @@ const List<GovService> kIdentityAndTravelServices = [
         title: 'Mobile Number Update',
         summary: 'Link or change your mobile number at a centre (cannot be done online).',
         mode: ApplicationMode.offline,
+        scenarioType: ScenarioType.correction,
         feeNote: '₹50 biometric update fee',
         timelineNote: 'Updated within 2–5 working days',
         requirements: [
@@ -216,6 +219,54 @@ const List<GovService> kIdentityAndTravelServices = [
           'Falling for unofficial websites promising online mobile number changes.',
         ],
       ),
+      ServiceScenario(
+        id: 'aadhaar_reprint',
+        title: 'Lost Card / PVC Replacement',
+        summary: 'Order a durable UIDAI Aadhaar PVC replacement card delivered by Speed Post.',
+        mode: ApplicationMode.online,
+        scenarioType: ScenarioType.replacement,
+        feeNote: '₹50 inclusive of GST & Speed Post delivery',
+        timelineNote: 'Printed in 5 working days; delivered via Speed Post',
+        requirements: [
+          DocumentItem(
+            id: 'aad_rep_no',
+            masterDocId: 'aadhaar',
+            title: 'Aadhaar Number or Enrollment ID',
+            subtitle: '12-digit Aadhaar or 28-digit EID to fetch your card record.',
+            requirementLevel: RequirementLevel.mandatory,
+            formats: [DocumentFormat.digital],
+          ),
+          DocumentItem(
+            id: 'aad_rep_mob',
+            title: 'Active Mobile Number (for OTP)',
+            subtitle: 'Can be registered or non-registered number for order SMS.',
+            requirementLevel: RequirementLevel.mandatory,
+            formats: [DocumentFormat.digital],
+            simpleHint: 'If your mobile is unlinked, you can still order PVC reprint using non-registered OTP, without preview.',
+          ),
+        ],
+        nextSteps: [
+          NextStep(
+            stepNumber: 1,
+            title: 'Open Order Aadhaar PVC Card',
+            description: 'Select Order Aadhaar PVC Card on myAadhaar portal and authenticate via OTP.',
+            locationOrPortal: 'myaadhaar.uidai.gov.in',
+            estimatedTime: '5 mins',
+            mode: ApplicationMode.online,
+          ),
+          NextStep(
+            stepNumber: 2,
+            title: 'Pay ₹50 & Save SRN',
+            description: 'Pay online via UPI/Card and track Speed Post dispatch with your SRN.',
+            locationOrPortal: 'myaadhaar.uidai.gov.in',
+            estimatedTime: '5–15 days',
+            mode: ApplicationMode.online,
+          ),
+        ],
+        commonMistakes: [
+          'Paying extra charges to private agents for PVC lamination instead of ordering the official UIDAI card.',
+        ],
+      ),
     ],
   ),
   GovService(
@@ -226,6 +277,7 @@ const List<GovService> kIdentityAndTravelServices = [
     categoryId: 'identity_tax',
     description:
         'Apply for a new Permanent Account Number (Form 49A), minor PAN, or correction/reprint of an existing card.',
+    eligibility: 'Indian citizens (adults & minors through parent/guardian), NRIs, and registered entities.',
     processingTime: '2–15 days (Instant e-PAN available)',
     feeRange: 'Free (Instant e-PAN) / ₹107 physical',
     validity: 'Lifetime',
@@ -317,6 +369,7 @@ const List<GovService> kIdentityAndTravelServices = [
         title: 'Correction / Reprint',
         summary: 'Update name, DOB, father’s name, photo, or request a reprinted card.',
         mode: ApplicationMode.online,
+        scenarioType: ScenarioType.correction,
         feeNote: '₹107 (India dispatch) / ₹50 (e-PAN only)',
         timelineNote: '7–15 working days',
         requirements: [
@@ -379,6 +432,7 @@ const List<GovService> kIdentityAndTravelServices = [
     categoryId: 'travel_mobility',
     description:
         'Apply for a fresh adult or minor passport, renew an expiring passport, or use Tatkal fast-track service.',
+    eligibility: 'Citizens of India by birth, descent, registration, or naturalisation (adults & minors).',
     processingTime: '7–30 days (1–3 days Tatkal)',
     feeRange: '₹1,500–₹3,500',
     validity: '10 years (Adult) / 5 years (Minor)',
@@ -478,6 +532,7 @@ const List<GovService> kIdentityAndTravelServices = [
         title: 'Renewal / Re-issue',
         summary: 'Renew an expiring/expired passport, exhausted pages, or changed address.',
         mode: ApplicationMode.hybrid,
+        scenarioType: ScenarioType.renewal,
         feeNote: '₹1,500 (Normal) / ₹3,500 (Tatkal)',
         timelineNote: '7–15 days (often post-police verification)',
         requirements: [
@@ -613,6 +668,7 @@ const List<GovService> kIdentityAndTravelServices = [
     categoryId: 'travel_mobility',
     description:
         'Apply for a Learner’s Licence (LL), upgrade to a Permanent Driving Licence (DL), or renew an expired licence.',
+    eligibility: 'Minimum age 18 yrs for car/geared bike (16 yrs for gearless under 50cc with parent consent).',
     processingTime: '1–15 days',
     feeRange: '₹200–₹700 (varies by state)',
     validity: 'LL: 6 months | DL: 20 yrs or till age 40',
@@ -762,6 +818,7 @@ const List<GovService> kIdentityAndTravelServices = [
         title: 'DL Renewal',
         summary: 'Renew a driving licence expiring soon or already expired.',
         mode: ApplicationMode.online,
+        scenarioType: ScenarioType.renewal,
         feeNote: '₹200–₹500 (higher penalty if expired > 1 yr)',
         timelineNote: '7–15 working days',
         requirements: [

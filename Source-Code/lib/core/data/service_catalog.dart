@@ -87,6 +87,19 @@ abstract final class ServiceCatalog {
     return null;
   }
 
+  /// Resolves a saved checklist's composite identifiers consistently,
+  /// preventing broken routes and service-not-found errors.
+  static ({GovService service, ServiceScenario scenario})? resolveTarget(
+    String serviceId,
+    String scenarioId,
+  ) {
+    final service = serviceById(serviceId.trim());
+    if (service == null) return null;
+    final scenario = service.scenarioById(scenarioId.trim());
+    if (scenario == null) return null;
+    return (service: service, scenario: scenario);
+  }
+
   static MasterDocument? masterDocById(String id) {
     for (final d in masterDocuments) {
       if (d.id == id) return d;

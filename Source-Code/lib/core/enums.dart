@@ -26,6 +26,16 @@ enum ApplicationMode {
   final String label;
 }
 
+enum ScenarioType {
+  newApplication('New Application'),
+  correction('Correction'),
+  renewal('Renewal'),
+  replacement('Replacement');
+
+  const ScenarioType(this.label);
+  final String label;
+}
+
 enum ChecklistStatus {
   inProgress('In Progress'),
   ready('Ready to Apply'),
@@ -61,11 +71,21 @@ enum WalletDocStatus {
 enum ChecklistFilter {
   all('All'),
   mandatory('Mandatory'),
+  conditional('Conditional'),
   optional('Optional'),
   missing('Missing'),
   ready('Ready');
 
   const ChecklistFilter(this.label);
+  final String label;
+}
+
+enum SavedChecklistFilter {
+  all('All'),
+  inProgress('In Progress'),
+  ready('Ready');
+
+  const SavedChecklistFilter(this.label);
   final String label;
 }
 

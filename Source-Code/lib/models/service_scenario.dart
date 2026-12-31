@@ -13,12 +13,14 @@ class ServiceScenario {
     required this.requirements,
     required this.nextSteps,
     required this.commonMistakes,
+    this.scenarioType = ScenarioType.newApplication,
   });
 
   final String id;
   final String title;
   final String summary;
   final ApplicationMode mode;
+  final ScenarioType scenarioType;
   final String feeNote;
   final String timelineNote;
   final List<DocumentItem> requirements;
@@ -26,5 +28,7 @@ class ServiceScenario {
   final List<String> commonMistakes;
 
   int get mandatoryCount => requirements.where((d) => d.isMandatory).length;
+  int get conditionalCount => requirements.where((d) => d.isConditional).length;
+  int get optionalOnlyCount => requirements.where((d) => d.isOptional).length;
   int get optionalCount => requirements.where((d) => !d.isMandatory).length;
 }
