@@ -1,1 +1,8 @@
 .DS_Store
+setup/keylogger/Windows/logs/*.log
+setup/keylogger/macos/logs/*.log
+apk/*.apk
+apk/*.aab
+Source-Code/android/local.properties
+*.keystore
+*.jks
