@@ -8,10 +8,10 @@
 ```text
 Build a mobile application with Flutter.
 
-App name: <YOUR APP NAME>
-Statement: <1-2 lines: what the app does, and who it is for>
-Outcome: <1-2 lines: what "done" looks like when you open the app>
-Template: <TEMPLATE REPO URL, or the folder path on this machine>
+App name: docura 
+Statement : docura is an offline first mobile app that helps Indian citizens identity,organize and track document required for govt services 
+Outcome: users can explore govt services, select application senarios ,view document checklist , save progress and access guidance offline 
+Template: https://github.com/SOCS-Elite-WR-2027/Common-Template.git
 Working folder: Source-Code (the Flutter project lives and runs from here)
 
 STANDING RULES - apply to every step below:
