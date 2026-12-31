@@ -18,7 +18,7 @@ class DocumentWalletScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final docs = ServiceCatalog.masterDocuments;
+    const docs = ServiceCatalog.masterDocuments;
     final haveCount = controller.walletHaveCount;
     final renewalCount = controller.walletRenewalCount;
     final ratio = docs.isEmpty ? 0.0 : haveCount / docs.length;

@@ -123,7 +123,7 @@ class DocumentTile extends StatelessWidget {
                         Row(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            Icon(
+                            const Icon(
                               Icons.lightbulb_outline_rounded,
                               size: 15,
                               color: AppColors.saffron,

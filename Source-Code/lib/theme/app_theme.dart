@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'app_colors.dart';
+import 'app_spacing.dart';
 import 'app_typography.dart';
 
 abstract final class AppTheme {
-  static const double cardRadius = 18;
-  static const double controlRadius = 14;
+  static const double cardRadius = AppSpacing.radiusCard;
+  static const double controlRadius = AppSpacing.radiusControl;
 
   static ThemeData get light => lightTheme();
   static ThemeData get dark => darkTheme();
@@ -60,7 +61,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primary.withValues(alpha: 0.14),
         elevation: 0,
-        height: 70,
+        height: AppSpacing.navBarHeight,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -80,19 +81,19 @@ abstract final class AppTheme {
         backgroundColor: AppColors.lightSurface,
         selectedColor: AppColors.primary.withValues(alpha: 0.14),
         side: BorderSide(color: borderColor, width: highContrast ? 1.4 : 1.0),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusChip)),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           side: BorderSide(color: borderColor, width: borderWidth),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius)),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
@@ -173,7 +174,7 @@ abstract final class AppTheme {
         surfaceTintColor: Colors.transparent,
         indicatorColor: AppColors.primaryDark.withValues(alpha: 0.2),
         elevation: 0,
-        height: 70,
+        height: AppSpacing.navBarHeight,
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           final isSelected = states.contains(WidgetState.selected);
           return TextStyle(
@@ -193,19 +194,19 @@ abstract final class AppTheme {
         backgroundColor: AppColors.darkSurface,
         selectedColor: AppColors.primaryDark.withValues(alpha: 0.22),
         side: BorderSide(color: borderColor, width: highContrast ? 1.4 : 1.0),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppSpacing.radiusChip)),
         labelStyle: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
       ),
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius)),
           textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700),
         ),
       ),
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
-          minimumSize: const Size(0, 48),
+          minimumSize: const Size(0, AppSpacing.minTouchTarget),
           side: BorderSide(color: borderColor, width: borderWidth),
           shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(controlRadius)),
           textStyle: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
