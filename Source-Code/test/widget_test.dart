@@ -25,19 +25,19 @@ void main() {
 
     expect(find.text('Docura'), findsOneWidget);
     expect(_navTab('Home'), findsOneWidget);
-    expect(_navTab('Services'), findsOneWidget);
-    expect(_navTab('Checklists'), findsOneWidget);
-    expect(_navTab('Guide'), findsOneWidget);
+    expect(_navTab('Explore'), findsOneWidget);
+    expect(_navTab('My Checklists'), findsOneWidget);
+    expect(_navTab('Guide & Info'), findsOneWidget);
   });
 
-  testWidgets('user can browse services, pick scenario, and open checklist',
+  testWidgets('user can browse Explore, pick scenario, and open checklist',
       (tester) async {
     final controller = await _makeController();
     await tester.pumpWidget(DocuraApp(controller: controller));
     await tester.pumpAndSettle();
 
-    // Switch to Services tab
-    await tester.tap(_navTab('Services'));
+    // Switch to Explore tab
+    await tester.tap(_navTab('Explore'));
     await tester.pumpAndSettle();
     expect(find.text('Aadhaar Card'), findsOneWidget);
 
@@ -53,12 +53,13 @@ void main() {
     expect(controller.checklists.length, 1);
   });
 
-  testWidgets('Guide tab opens Settings and toggles Dark theme', (tester) async {
+  testWidgets('Guide & Info tab opens Settings and toggles Dark theme',
+      (tester) async {
     final controller = await _makeController();
     await tester.pumpWidget(DocuraApp(controller: controller));
     await tester.pumpAndSettle();
 
-    await tester.tap(_navTab('Guide'));
+    await tester.tap(_navTab('Guide & Info'));
     await tester.pumpAndSettle();
     expect(find.text('Guide & Help'), findsOneWidget);
     expect(find.text('Preparation Guides'), findsOneWidget);

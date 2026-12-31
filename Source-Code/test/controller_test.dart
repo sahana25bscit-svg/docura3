@@ -12,12 +12,16 @@ class InMemoryDocuraStorage implements DocuraStorage {
   Map<String, WalletEntry> wallet = {};
   Set<String> bookmarks = {};
   AppSettings settings = const AppSettings();
+  bool onboardingComplete = true;
+  List<String> recentSearches = [];
 
   @override
   Future<void> clearAll() async {
     checklists = {};
     wallet = {};
     bookmarks = {};
+    recentSearches = [];
+    onboardingComplete = false;
     settings = const AppSettings();
   }
 
@@ -52,6 +56,22 @@ class InMemoryDocuraStorage implements DocuraStorage {
   @override
   Future<void> saveWallet(Map<String, WalletEntry> data) async {
     wallet = Map.from(data);
+  }
+
+  @override
+  Future<bool> loadOnboardingComplete() async => onboardingComplete;
+
+  @override
+  Future<void> saveOnboardingComplete(bool completed) async {
+    onboardingComplete = completed;
+  }
+
+  @override
+  Future<List<String>> loadRecentSearches() async => List.from(recentSearches);
+
+  @override
+  Future<void> saveRecentSearches(List<String> queries) async {
+    recentSearches = List.from(queries);
   }
 }
 

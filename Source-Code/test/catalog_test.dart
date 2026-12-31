@@ -4,10 +4,25 @@ import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   group('Offline catalog integrity', () {
-    test('contains 12 Indian government services and unique IDs', () {
-      expect(ServiceCatalog.services.length, 12);
+    test('contains 14 Indian government services including all required services', () {
+      expect(ServiceCatalog.services.length, 14);
       final ids = ServiceCatalog.services.map((s) => s.id).toSet();
       expect(ids.length, ServiceCatalog.services.length);
+
+      for (final requiredId in const [
+        'aadhaar',
+        'pan_card',
+        'passport',
+        'voter_id',
+        'driving_licence',
+        'birth_cert',
+        'caste_cert',
+        'income_cert',
+        'nativity_cert',
+        'legal_heir_cert',
+      ]) {
+        expect(ids.contains(requiredId), isTrue, reason: 'Missing $requiredId');
+      }
 
       for (final service in ServiceCatalog.services) {
         expect(ServiceCatalog.categoryById(service.categoryId), isNotNull);
@@ -48,6 +63,9 @@ void main() {
     test('offline search finds services, scenarios, and document alternatives', () {
       expect(ServiceCatalog.search('passport'), isNotEmpty);
       expect(ServiceCatalog.search('birth certificate'), isNotEmpty);
+      expect(ServiceCatalog.search('community certificate'), isNotEmpty);
+      expect(ServiceCatalog.search('nativity'), isNotEmpty);
+      expect(ServiceCatalog.search('legal heir'), isNotEmpty);
       expect(ServiceCatalog.search('nonexistent_xyz_123'), isEmpty);
       expect(GuidanceData.searchFaqs('offline'), isNotEmpty);
     });
