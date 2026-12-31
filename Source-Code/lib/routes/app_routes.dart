@@ -117,10 +117,14 @@ abstract final class AppRoutes {
   static void openSearch(BuildContext context, DocuraController controller) {
     Navigator.of(context).push(
       MaterialPageRoute<void>(
-        builder: (ctx) => SearchScreen(
-          onOpenService: (srv) => openServiceDetail(ctx, controller, srv),
-          onOpenChecklist: (srv, sc) =>
-              openChecklistDetail(ctx, controller, srv, sc),
+        builder: (ctx) => ListenableBuilder(
+          listenable: controller,
+          builder: (_, _) => SearchScreen(
+            controller: controller,
+            onOpenService: (srv) => openServiceDetail(ctx, controller, srv),
+            onOpenChecklist: (srv, sc) =>
+                openChecklistDetail(ctx, controller, srv, sc),
+          ),
         ),
       ),
     );
