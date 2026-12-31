@@ -4,6 +4,34 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [v1.0.0] - 2026-12-31 11:46:00 IST
+
+- **Progression**: `a95a8d8` --> `d0159a5` --> `v1.0.0 (40 commits total)`
+- **Baseline Commit Hash**: `a95a8d8`
+- **Previous Commit Hash**: `d0159a5`
+- **Timestamp (IST)**: `2026-12-31 11:46:00 IST`
+- **Milestone**: `Docura v1.0.0 — Offline-first Indian government services document checklist app`
+
+### Progression Summary
+Delivered Docura across 40 focused, meaningful commits covering Stage 1 planning and project understanding, Material 3 civic light/dark theming, typed domain models, offline Indian government services catalog (12 services, 22 scenarios, 14 master wallet documents), SharedPreferences persistence, ChangeNotifier state management, 11 screens/flows, export summary sheet, and accessibility settings.
+Verified `flutter analyze` with **0 issues** and `flutter test` with **15/15 tests passing** (unit, catalog integrity, controller persistence, and widget flows).
+Updated README and project docs, removed template rainwater stubs, and ignored local keylogger logs and release binaries.
+
+### Stage Breakdown
+- **Stage 1 — Planning & Foundation (`1e9adcf`..`3633629`):** Implementation plan, repo hygiene, Docura package rebrand (`com.example.docura`), domain requirements, taxonomy spec, and civic Material 3 light/dark themes.
+- **Stage 2 — Models & Utilities (`3a9db69`..`138ee53`):** Constants, enums, typed models, readiness calculator, plain-text export formatter, and date helpers.
+- **Stage 3 — Offline Data Catalog (`b41f0b1`..`c449a65`):** Master document dictionary, 12 Indian government services (Aadhaar, PAN, Passport, DL, Voter ID, Ration Card, Income, Caste, Domicile, Birth, Marriage, Ayushman Bharat), offline search index, guides, helplines, and FAQs.
+- **Stage 4 — Storage, State & Components (`0f39986`..`fd9d74e`):** `SharedPreferences` JSON storage, `DocuraController`, reusable status badges, progress ring, privacy banners, service card, document tile, and step timeline.
+- **Stage 5 — Screens & User Flows (`b14423d`..`3280815`):** Home dashboard, filterable Services directory, Service Detail scenario selector, interactive Checklist screen, Document Detail sheet with notes, Next Steps guide, Saved Checklists hub, Document Wallet, Guide hub/articles, and Unified Search.
+- **Stage 6 — Accessibility & Shell (`67444b4`..`033b88a`):** Settings (theme mode, text scaling, Simple Mode, High-Contrast borders), app shell routing, template cleanup, and Export Summary bottom sheet.
+- **Stage 7 — Lint Fixes, Tests & Docs (`9b19d84`..`d0159a5`):** Initializing-formal lint fixes, `pubspec.lock` sync, unit/catalog/controller/widget test suites, `ChecklistDetailScreen.initState` lifecycle fix, and updated `README.md`.
+
+### Keylogger Report
+Local keylogger log files exist in `setup/keylogger/Windows/logs/` and are ignored by Git.
+In accordance with repository privacy rules, keylogger log contents were not read or committed.
+
+---
+
 ## [a2b4a70] - 2026-12-10 23:51:22 IST
 
 - **Progression**: `a46535e` --> `57bde24` --> `a2b4a70`
