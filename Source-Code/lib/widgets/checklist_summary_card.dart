@@ -18,7 +18,9 @@ class ChecklistSummaryCard extends StatelessWidget {
     required this.progress,
     required this.summary,
     required this.onTap,
+    this.onEdit,
     this.onDelete,
+    this.displayStatus,
   });
 
   final GovService service;
@@ -26,18 +28,26 @@ class ChecklistSummaryCard extends StatelessWidget {
   final ChecklistProgress progress;
   final ReadinessSummary summary;
   final VoidCallback onTap;
+  final VoidCallback? onEdit;
   final VoidCallback? onDelete;
+  final ChecklistStatus? displayStatus;
 
   @override
   Widget build(BuildContext context) {
     final textTheme = Theme.of(context).textTheme;
     final colors = Theme.of(context).colorScheme;
+    final effectiveStatus = displayStatus ??
+        ReadinessUtils.deriveStatus(progress: progress, scenario: scenario);
 
-    final statusColor = switch (progress.status) {
+    final statusColor = switch (effectiveStatus) {
       ChecklistStatus.submitted => AppColors.info,
       ChecklistStatus.ready => AppColors.verified,
       ChecklistStatus.inProgress => AppColors.saffron,
     };
+
+    final title = (progress.customTitle?.trim().isNotEmpty ?? false)
+        ? progress.customTitle!.trim()
+        : service.title;
 
     return Card(
       clipBehavior: Clip.antiAlias,
@@ -59,30 +69,42 @@ class ChecklistSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      service.title,
+                      title,
                       style: textTheme.titleMedium,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 2),
                     Text(
-                      scenario.title,
+                      '${service.shortTitle} • ${scenario.title}',
                       style: textTheme.bodySmall,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                     const SizedBox(height: 8),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(4),
+                      child: LinearProgressIndicator(
+                        value: summary.mandatoryRatio,
+                        minHeight: 5,
+                        backgroundColor: statusColor.withValues(alpha: 0.14),
+                        color: statusColor,
+                      ),
+                    ),
+                    const SizedBox(height: 7),
                     Wrap(
                       spacing: 6,
                       runSpacing: 4,
                       crossAxisAlignment: WrapCrossAlignment.center,
                       children: [
                         StatusBadge(
-                          label: progress.status.label,
+                          label: effectiveStatus == ChecklistStatus.ready
+                              ? 'Ready'
+                              : effectiveStatus.label,
                           color: statusColor,
                         ),
                         Text(
-                          '${summary.checkedCount}/${summary.totalCount} ready',
+                          '${summary.mandatoryChecked}/${summary.mandatoryTotal} mandatory',
                           style: textTheme.bodySmall?.copyWith(
                             fontWeight: FontWeight.w600,
                           ),
@@ -96,15 +118,33 @@ class ChecklistSummaryCard extends StatelessWidget {
                   ],
                 ),
               ),
-              if (onDelete != null)
-                IconButton(
-                  onPressed: onDelete,
-                  tooltip: 'Remove saved checklist',
-                  icon: Icon(
-                    Icons.delete_outline_rounded,
-                    color: colors.onSurfaceVariant,
-                    size: 20,
-                  ),
+              if (onEdit != null || onDelete != null)
+                Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    if (onEdit != null)
+                      IconButton(
+                        onPressed: onEdit,
+                        tooltip: 'Rename saved checklist',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.edit_outlined,
+                          color: colors.onSurfaceVariant,
+                          size: 19,
+                        ),
+                      ),
+                    if (onDelete != null)
+                      IconButton(
+                        onPressed: onDelete,
+                        tooltip: 'Remove saved checklist',
+                        visualDensity: VisualDensity.compact,
+                        icon: Icon(
+                          Icons.delete_outline_rounded,
+                          color: colors.onSurfaceVariant,
+                          size: 19,
+                        ),
+                      ),
+                  ],
                 )
               else
                 Icon(

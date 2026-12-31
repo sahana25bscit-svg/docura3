@@ -318,6 +318,23 @@ class DocuraController extends ChangeNotifier {
     await _storage.saveChecklists(_checklists);
   }
 
+  Future<void> renameChecklist({
+    required String serviceId,
+    required String scenarioId,
+    required String customTitle,
+  }) async {
+    final key = ChecklistProgress.makeKey(serviceId, scenarioId);
+    final existing = _checklists[key];
+    if (existing == null) return;
+    final trimmed = customTitle.trim();
+    final updated = trimmed.isEmpty
+        ? existing.copyWith(clearCustomTitle: true, updatedAt: DateTime.now())
+        : existing.copyWith(customTitle: trimmed, updatedAt: DateTime.now());
+    _checklists = {..._checklists, key: updated};
+    notifyListeners();
+    await _storage.saveChecklists(_checklists);
+  }
+
   Future<void> deleteChecklist(String serviceId, String scenarioId) async {
     final key = ChecklistProgress.makeKey(serviceId, scenarioId);
     if (!_checklists.containsKey(key)) return;
@@ -325,6 +342,18 @@ class DocuraController extends ChangeNotifier {
     _checklists = next;
     notifyListeners();
     await _storage.saveChecklists(_checklists);
+  }
+
+  ChecklistStatus effectiveStatusFor(ChecklistProgress progress) {
+    final resolved = ServiceCatalog.resolveTarget(
+      progress.serviceId,
+      progress.scenarioId,
+    );
+    if (resolved == null) return progress.status;
+    return ReadinessUtils.deriveStatus(
+      progress: progress,
+      scenario: resolved.scenario,
+    );
   }
 
   Future<void> setWalletStatus(
@@ -362,9 +391,11 @@ class DocuraController extends ChangeNotifier {
   }
 
   ReadinessSummary summaryFor(ChecklistProgress progress) {
-    final service = ServiceCatalog.serviceById(progress.serviceId);
-    final scenario = service?.scenarioById(progress.scenarioId);
-    if (scenario == null) {
+    final resolved = ServiceCatalog.resolveTarget(
+      progress.serviceId,
+      progress.scenarioId,
+    );
+    if (resolved == null) {
       return const ReadinessSummary(
         totalCount: 0,
         checkedCount: 0,
@@ -374,7 +405,7 @@ class DocuraController extends ChangeNotifier {
       );
     }
     return ReadinessUtils.calculate(
-      scenario: scenario,
+      scenario: resolved.scenario,
       checkedDocIds: progress.checkedDocIds,
       walletStatus: walletStatusMap,
     );

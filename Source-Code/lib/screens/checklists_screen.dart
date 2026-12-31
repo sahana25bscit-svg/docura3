@@ -2,10 +2,14 @@ import 'package:material_ui/material_ui.dart';
 
 import '../core/data/service_catalog.dart';
 import '../core/enums.dart';
+import '../models/checklist_progress.dart';
 import '../providers/docura_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
+import '../utils/readiness_utils.dart';
 import '../widgets/checklist_summary_card.dart';
 import '../widgets/empty_state.dart';
+import '../widgets/responsive_container.dart';
 
 class ChecklistsScreen extends StatefulWidget {
   const ChecklistsScreen({
@@ -26,9 +30,52 @@ class ChecklistsScreen extends StatefulWidget {
 }
 
 class _ChecklistsScreenState extends State<ChecklistsScreen> {
-  ChecklistStatus? _statusFilter;
+  SavedChecklistFilter _filter = SavedChecklistFilter.all;
 
-  Future<void> _confirmDelete(String serviceId, String scenarioId, String title) async {
+  Future<void> _renameChecklist(
+    ChecklistProgress progress,
+    String defaultTitle,
+  ) async {
+    final textController =
+        TextEditingController(text: progress.customTitle ?? '');
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rename saved checklist'),
+        content: TextField(
+          controller: textController,
+          decoration: InputDecoration(
+            hintText: defaultTitle,
+            labelText: 'Custom label (leave blank for default)',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, textController.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    textController.dispose();
+    if (saved != null) {
+      await widget.controller.renameChecklist(
+        serviceId: progress.serviceId,
+        scenarioId: progress.scenarioId,
+        customTitle: saved,
+      );
+    }
+  }
+
+  Future<void> _confirmDelete(
+    String serviceId,
+    String scenarioId,
+    String title,
+  ) async {
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
@@ -42,6 +89,7 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
             child: const Text('Cancel'),
           ),
           FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
             onPressed: () => Navigator.pop(ctx, true),
             child: const Text('Remove'),
           ),
@@ -53,26 +101,50 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
     }
   }
 
+  int _countFor(SavedChecklistFilter filter, List<ChecklistProgress> all) {
+    return all.where((progress) {
+      final summary = widget.controller.summaryFor(progress);
+      final status = widget.controller.effectiveStatusFor(progress);
+      return ReadinessUtils.matchesSavedFilter(
+        filter: filter,
+        summary: summary,
+        status: status,
+      );
+    }).length;
+  }
+
   @override
   Widget build(BuildContext context) {
     final all = widget.controller.sortedChecklists;
-    final filtered = _statusFilter == null
-        ? all
-        : all.where((c) => c.status == _statusFilter).toList();
+    final filtered = all.where((progress) {
+      final summary = widget.controller.summaryFor(progress);
+      final status = widget.controller.effectiveStatusFor(progress);
+      return ReadinessUtils.matchesSavedFilter(
+        filter: _filter,
+        summary: summary,
+        status: status,
+      );
+    }).toList();
     final textTheme = Theme.of(context).textTheme;
+    final screenWidth = MediaQuery.sizeOf(context).width;
 
     return SafeArea(
       child: Column(
         children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
+          ResponsiveContainer(
+            padding: EdgeInsets.fromLTRB(
+              AppSpacing.horizontalPadding(screenWidth).left,
+              14,
+              AppSpacing.horizontalPadding(screenWidth).right,
+              10,
+            ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text('My Checklists', style: textTheme.headlineMedium),
                 const SizedBox(height: 2),
                 Text(
-                  'Track progress offline across all your applications',
+                  'Track progress offline — Ready is calculated from mandatory documents',
                   style: textTheme.bodySmall,
                 ),
                 const SizedBox(height: 12),
@@ -131,29 +203,18 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
               height: 42,
               child: ListView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 18),
-                children: [
-                  Padding(
+                padding: AppSpacing.horizontalPadding(screenWidth),
+                children: SavedChecklistFilter.values.map((filter) {
+                  final count = _countFor(filter, all);
+                  return Padding(
                     padding: const EdgeInsets.only(right: 8),
                     child: ChoiceChip(
-                      label: Text('All (${all.length})'),
-                      selected: _statusFilter == null,
-                      onSelected: (_) => setState(() => _statusFilter = null),
+                      label: Text('${filter.label} ($count)'),
+                      selected: _filter == filter,
+                      onSelected: (_) => setState(() => _filter = filter),
                     ),
-                  ),
-                  ...ChecklistStatus.values.map((status) {
-                    final count = all.where((c) => c.status == status).length;
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8),
-                      child: ChoiceChip(
-                        label: Text('${status.label} ($count)'),
-                        selected: _statusFilter == status,
-                        onSelected: (_) =>
-                            setState(() => _statusFilter = status),
-                      ),
-                    );
-                  }),
-                ],
+                  );
+                }).toList(),
               ),
             ),
           const SizedBox(height: 8),
@@ -163,43 +224,83 @@ class _ChecklistsScreenState extends State<ChecklistsScreen> {
                     icon: Icons.checklist_rtl_rounded,
                     title: all.isEmpty
                         ? 'No saved checklists yet'
-                        : 'No checklists in this filter',
+                        : 'No ${_filter.label.toLowerCase()} checklists',
                     message: all.isEmpty
                         ? 'Explore Indian government services and select a scenario to start tracking your documents.'
-                        : 'Switch back to All to see your other saved checklists.',
-                    actionLabel:
-                        all.isEmpty ? 'Explore services' : 'Show all',
+                        : _filter == SavedChecklistFilter.ready
+                            ? 'Check off all mandatory documents in any checklist to mark it Ready.'
+                            : 'Switch back to All to view your other saved checklists.',
+                    actionLabel: all.isEmpty ? 'Explore services' : 'Show all',
                     onAction: all.isEmpty
                         ? widget.onExploreServices
-                        : () => setState(() => _statusFilter = null),
+                        : () => setState(
+                              () => _filter = SavedChecklistFilter.all,
+                            ),
                   )
-                : ListView.separated(
-                    padding: const EdgeInsets.fromLTRB(18, 6, 18, 24),
-                    itemCount: filtered.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 10),
-                    itemBuilder: (context, index) {
-                      final progress = filtered[index];
-                      final service =
-                          ServiceCatalog.serviceById(progress.serviceId);
-                      final scenario =
-                          service?.scenarioById(progress.scenarioId);
-                      if (service == null || scenario == null) {
-                        return const SizedBox.shrink();
-                      }
-                      return ChecklistSummaryCard(
-                        service: service,
-                        scenario: scenario,
-                        progress: progress,
-                        summary: widget.controller.summaryFor(progress),
-                        onTap: () =>
-                            widget.onOpenChecklist(service.id, scenario.id),
-                        onDelete: () => _confirmDelete(
-                          service.id,
-                          scenario.id,
-                          '${service.shortTitle} — ${scenario.title}',
-                        ),
-                      );
-                    },
+                : ResponsiveContainer(
+                    padding: EdgeInsets.fromLTRB(
+                      AppSpacing.horizontalPadding(screenWidth).left,
+                      6,
+                      AppSpacing.horizontalPadding(screenWidth).right,
+                      24,
+                    ),
+                    child: ListView.separated(
+                      itemCount: filtered.length,
+                      separatorBuilder: (_, _) => const SizedBox(height: 10),
+                      itemBuilder: (context, index) {
+                        final progress = filtered[index];
+                        final resolved = ServiceCatalog.resolveTarget(
+                          progress.serviceId,
+                          progress.scenarioId,
+                        );
+                        if (resolved == null) {
+                          return Card(
+                            child: ListTile(
+                              leading: const Icon(
+                                Icons.warning_amber_rounded,
+                                color: AppColors.warning,
+                              ),
+                              title: Text(
+                                progress.customTitle ?? 'Unavailable service',
+                              ),
+                              subtitle: const Text(
+                                'This saved entry references an old service or scenario ID.',
+                              ),
+                              trailing: TextButton(
+                                onPressed: () => _confirmDelete(
+                                  progress.serviceId,
+                                  progress.scenarioId,
+                                  progress.customTitle ?? progress.serviceId,
+                                ),
+                                child: const Text('Remove'),
+                              ),
+                            ),
+                          );
+                        }
+                        final service = resolved.service;
+                        final scenario = resolved.scenario;
+                        return ChecklistSummaryCard(
+                          service: service,
+                          scenario: scenario,
+                          progress: progress,
+                          summary: widget.controller.summaryFor(progress),
+                          displayStatus:
+                              widget.controller.effectiveStatusFor(progress),
+                          onTap: () => widget.onOpenChecklist(
+                            service.id,
+                            scenario.id,
+                          ),
+                          onEdit: () =>
+                              _renameChecklist(progress, service.title),
+                          onDelete: () => _confirmDelete(
+                            service.id,
+                            scenario.id,
+                            progress.customTitle ??
+                                '${service.shortTitle} — ${scenario.title}',
+                          ),
+                        );
+                      },
+                    ),
                   ),
           ),
         ],

@@ -7,11 +7,13 @@ import '../models/gov_service.dart';
 import '../models/service_scenario.dart';
 import '../providers/docura_controller.dart';
 import '../theme/app_colors.dart';
+import '../theme/app_spacing.dart';
 import '../utils/readiness_utils.dart';
 import '../widgets/document_detail_sheet.dart';
 import '../widgets/document_tile.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/progress_ring.dart';
+import '../widgets/responsive_container.dart';
 import '../widgets/status_badge.dart';
 
 class ChecklistDetailScreen extends StatefulWidget {
@@ -67,6 +69,42 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
     }
   }
 
+  Future<void> _renameChecklist(ChecklistProgress progress) async {
+    final textController =
+        TextEditingController(text: progress.customTitle ?? '');
+    final saved = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Rename checklist'),
+        content: TextField(
+          controller: textController,
+          decoration: InputDecoration(
+            hintText: widget.service.title,
+            labelText: 'Custom label (leave blank for default)',
+          ),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, textController.text),
+            child: const Text('Save'),
+          ),
+        ],
+      ),
+    );
+    textController.dispose();
+    if (saved != null) {
+      await widget.controller.renameChecklist(
+        serviceId: widget.service.id,
+        scenarioId: widget.scenario.id,
+        customTitle: saved,
+      );
+    }
+  }
+
   Future<void> _confirmReset() async {
     final confirmed = await showDialog<bool>(
       context: context,
@@ -100,6 +138,38 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
     }
   }
 
+  Future<void> _confirmDelete() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Delete saved checklist?'),
+        content: const Text(
+          'Remove this checklist and all saved notes from this device?',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(backgroundColor: AppColors.danger),
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Delete'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await widget.controller.deleteChecklist(
+        widget.service.id,
+        widget.scenario.id,
+      );
+      if (mounted) {
+        Navigator.of(context).pop();
+      }
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final service = widget.service;
@@ -118,21 +188,29 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
       checkedDocIds: progress.checkedDocIds,
       walletStatus: widget.controller.walletStatusMap,
     );
+    final effectiveStatus = ReadinessUtils.deriveStatus(
+      progress: progress,
+      scenario: scenario,
+    );
     final filtered = ReadinessUtils.filterDocuments(
       items: scenario.requirements,
       checkedDocIds: progress.checkedDocIds,
       filter: _filter,
     );
 
-    final statusColor = switch (progress.status) {
+    final statusColor = switch (effectiveStatus) {
       ChecklistStatus.submitted => AppColors.info,
       ChecklistStatus.ready => AppColors.verified,
       ChecklistStatus.inProgress => AppColors.saffron,
     };
 
+    final displayTitle = (progress.customTitle?.trim().isNotEmpty ?? false)
+        ? progress.customTitle!.trim()
+        : service.shortTitle;
+
     return Scaffold(
       appBar: AppBar(
-        title: Text(service.shortTitle),
+        title: Text(displayTitle),
         actions: [
           if (widget.onShowExport != null)
             IconButton(
@@ -143,7 +221,9 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
           PopupMenuButton<String>(
             tooltip: 'More actions',
             onSelected: (value) async {
-              if (value == 'sync') {
+              if (value == 'rename') {
+                await _renameChecklist(progress);
+              } else if (value == 'sync') {
                 final added = await widget.controller.syncChecklistWithWallet(
                   service: service,
                   scenario: scenario,
@@ -169,9 +249,21 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                 );
               } else if (value == 'reset') {
                 await _confirmReset();
+              } else if (value == 'delete') {
+                await _confirmDelete();
               }
             },
             itemBuilder: (ctx) => [
+              const PopupMenuItem(
+                value: 'rename',
+                child: Row(
+                  children: [
+                    Icon(Icons.edit_outlined, size: 18),
+                    SizedBox(width: 10),
+                    Text('Rename checklist'),
+                  ],
+                ),
+              ),
               const PopupMenuItem(
                 value: 'sync',
                 child: Row(
@@ -211,141 +303,210 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                   ],
                 ),
               ),
+              const PopupMenuItem(
+                value: 'delete',
+                child: Row(
+                  children: [
+                    Icon(
+                      Icons.delete_outline_rounded,
+                      size: 18,
+                      color: AppColors.danger,
+                    ),
+                    SizedBox(width: 10),
+                    Text(
+                      'Delete checklist',
+                      style: TextStyle(color: AppColors.danger),
+                    ),
+                  ],
+                ),
+              ),
             ],
           ),
         ],
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(18, 6, 18, 108),
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(16),
-              child: Row(
-                children: [
-                  ProgressRing(
-                    progress: summary.overallRatio,
-                    size: 72,
-                    strokeWidth: 7,
-                    activeColor: statusColor,
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          scenario.title,
-                          style: Theme.of(context).textTheme.titleMedium,
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          summary.isReadyToApply
-                              ? 'All mandatory documents are ready!'
-                              : '${summary.missingMandatory} mandatory ${summary.missingMandatory == 1 ? 'document' : 'documents'} remaining',
-                          style: Theme.of(context).textTheme.bodyMedium,
-                        ),
-                        const SizedBox(height: 8),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            StatusBadge(
-                              label: progress.status.label,
-                              color: statusColor,
-                              filled: summary.isReadyToApply ||
-                                  progress.status == ChecklistStatus.submitted,
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(
+          top: 6,
+          bottom: AppSpacing.bottomBarClearance,
+        ),
+        child: ResponsiveContainer(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Card(
+                child: Padding(
+                  padding: const EdgeInsets.all(16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Row(
+                        children: [
+                          ProgressRing(
+                            progress: summary.overallRatio,
+                            size: 72,
+                            strokeWidth: 7,
+                            activeColor: statusColor,
+                          ),
+                          const SizedBox(width: 16),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  scenario.title,
+                                  style:
+                                      Theme.of(context).textTheme.titleMedium,
+                                ),
+                                const SizedBox(height: 4),
+                                Text(
+                                  summary.isReadyToApply
+                                      ? 'All mandatory documents are ready!'
+                                      : '${summary.missingMandatory} mandatory ${summary.missingMandatory == 1 ? 'document' : 'documents'} remaining',
+                                  style: Theme.of(context).textTheme.bodyMedium,
+                                ),
+                                const SizedBox(height: 8),
+                                Wrap(
+                                  spacing: 6,
+                                  runSpacing: 6,
+                                  children: [
+                                    StatusBadge(
+                                      label: effectiveStatus ==
+                                              ChecklistStatus.ready
+                                          ? 'Ready'
+                                          : effectiveStatus.label,
+                                      color: statusColor,
+                                      filled: summary.isReadyToApply ||
+                                          progress.status ==
+                                              ChecklistStatus.submitted,
+                                    ),
+                                    StatusBadge(
+                                      label:
+                                          '${summary.mandatoryChecked}/${summary.mandatoryTotal} mandatory',
+                                      color: AppColors.danger,
+                                    ),
+                                  ],
+                                ),
+                              ],
                             ),
-                            StatusBadge(
-                              label:
-                                  '${summary.mandatoryChecked}/${summary.mandatoryTotal} mandatory',
-                              color: AppColors.danger,
-                            ),
-                          ],
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 14),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        children: [
+                          Text(
+                            'Mandatory Readiness',
+                            style: Theme.of(context).textTheme.labelSmall,
+                          ),
+                          Text(
+                            '${summary.mandatoryPercent}%',
+                            style: Theme.of(context)
+                                .textTheme
+                                .labelSmall
+                                ?.copyWith(color: statusColor),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 5),
+                      ClipRRect(
+                        borderRadius: BorderRadius.circular(5),
+                        child: LinearProgressIndicator(
+                          value: summary.mandatoryRatio,
+                          minHeight: 7,
+                          backgroundColor: statusColor.withValues(alpha: 0.14),
+                          color: statusColor,
                         ),
-                      ],
-                    ),
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
-            ),
-          ),
-          const SizedBox(height: 14),
-          SizedBox(
-            height: 42,
-            child: ListView(
-              scrollDirection: Axis.horizontal,
-              children: ChecklistFilter.values.map((filter) {
-                return Padding(
-                  padding: const EdgeInsets.only(right: 8),
-                  child: ChoiceChip(
-                    label: Text(filter.label),
-                    selected: _filter == filter,
-                    onSelected: (_) => setState(() => _filter = filter),
-                  ),
-                );
-              }).toList(),
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (filtered.isEmpty)
-            EmptyState(
-              icon: Icons.check_circle_outline_rounded,
-              title: 'Nothing in this filter',
-              message: _filter == ChecklistFilter.missing
-                  ? 'Great job! Every document in this scenario is checked off.'
-                  : 'Switch back to All to see every document.',
-              actionLabel: 'Show all',
-              onAction: () => setState(() => _filter = ChecklistFilter.all),
-            )
-          else
-            ...filtered.map(
-              (doc) => Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: DocumentTile(
-                  document: doc,
-                  isChecked: progress.checkedDocIds.contains(doc.id),
-                  walletStatus: doc.masterDocId == null
-                      ? null
-                      : widget.controller.walletStatusOf(doc.masterDocId),
-                  note: progress.docNotes[doc.id],
-                  simpleMode: widget.controller.settings.simpleMode,
-                  onToggle: () => widget.controller.toggleDocumentChecked(
-                    service: service,
-                    scenario: scenario,
-                    docId: doc.id,
-                  ),
-                  onTapDetails: () {
-                    if (widget.onShowDocumentDetail != null) {
-                      widget.onShowDocumentDetail!(doc, progress);
-                      return;
-                    }
-                    DocumentDetailSheet.show(
-                      context: context,
+              const SizedBox(height: 14),
+              SizedBox(
+                height: 42,
+                child: ListView(
+                  scrollDirection: Axis.horizontal,
+                  children: ChecklistFilter.values.map((filter) {
+                    final count = ReadinessUtils.filterDocuments(
+                      items: scenario.requirements,
+                      checkedDocIds: progress.checkedDocIds,
+                      filter: filter,
+                    ).length;
+                    return Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ChoiceChip(
+                        label: Text('${filter.label} ($count)'),
+                        selected: _filter == filter,
+                        onSelected: (_) => setState(() => _filter = filter),
+                      ),
+                    );
+                  }).toList(),
+                ),
+              ),
+              const SizedBox(height: 12),
+              if (filtered.isEmpty)
+                EmptyState(
+                  icon: Icons.check_circle_outline_rounded,
+                  title: 'Nothing in this filter',
+                  message: _filter == ChecklistFilter.missing
+                      ? 'Great job! Every document in this scenario is checked off.'
+                      : 'Switch back to All to see every document.',
+                  actionLabel: 'Show all',
+                  onAction: () => setState(() => _filter = ChecklistFilter.all),
+                )
+              else
+                ...filtered.map(
+                  (doc) => Padding(
+                    padding: const EdgeInsets.only(bottom: 10),
+                    child: DocumentTile(
                       document: doc,
                       isChecked: progress.checkedDocIds.contains(doc.id),
-                      initialNote: progress.docNotes[doc.id] ?? '',
                       walletStatus: doc.masterDocId == null
                           ? null
                           : widget.controller.walletStatusOf(doc.masterDocId),
-                      onToggleChecked: () =>
-                          widget.controller.toggleDocumentChecked(
+                      note: progress.docNotes[doc.id],
+                      simpleMode: widget.controller.settings.simpleMode,
+                      onToggle: () => widget.controller.toggleDocumentChecked(
                         service: service,
                         scenario: scenario,
                         docId: doc.id,
                       ),
-                      onSaveNote: (note) => widget.controller.saveDocumentNote(
-                        service: service,
-                        scenario: scenario,
-                        docId: doc.id,
-                        note: note,
-                      ),
-                    );
-                  },
+                      onTapDetails: () {
+                        if (widget.onShowDocumentDetail != null) {
+                          widget.onShowDocumentDetail!(doc, progress);
+                          return;
+                        }
+                        DocumentDetailSheet.show(
+                          context: context,
+                          document: doc,
+                          isChecked: progress.checkedDocIds.contains(doc.id),
+                          initialNote: progress.docNotes[doc.id] ?? '',
+                          walletStatus: doc.masterDocId == null
+                              ? null
+                              : widget.controller
+                                  .walletStatusOf(doc.masterDocId),
+                          onToggleChecked: () =>
+                              widget.controller.toggleDocumentChecked(
+                            service: service,
+                            scenario: scenario,
+                            docId: doc.id,
+                          ),
+                          onSaveNote: (note) =>
+                              widget.controller.saveDocumentNote(
+                            service: service,
+                            scenario: scenario,
+                            docId: doc.id,
+                            note: note,
+                          ),
+                        );
+                      },
+                    ),
+                  ),
                 ),
-              ),
-            ),
-        ],
+            ],
+          ),
+        ),
       ),
       bottomNavigationBar: SafeArea(
         child: Container(

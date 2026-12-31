@@ -67,10 +67,23 @@ class _DocuraAppState extends State<DocuraApp> {
     String serviceId,
     String scenarioId,
   ) {
-    final service = ServiceCatalog.serviceById(serviceId);
-    final scenario = service?.scenarioById(scenarioId);
-    if (service == null || scenario == null) return;
-    AppRoutes.openChecklistDetail(context, _controller, service, scenario);
+    final resolved = ServiceCatalog.resolveTarget(serviceId, scenarioId);
+    if (resolved == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'This saved checklist is no longer available in the catalogue. You can remove it from My Checklists.',
+          ),
+        ),
+      );
+      return;
+    }
+    AppRoutes.openChecklistDetail(
+      context,
+      _controller,
+      resolved.service,
+      resolved.scenario,
+    );
   }
 
   @override

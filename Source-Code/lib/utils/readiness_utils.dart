@@ -77,11 +77,27 @@ abstract final class ReadinessUtils {
     return switch (filter) {
       ChecklistFilter.all => items,
       ChecklistFilter.mandatory => items.where((d) => d.isMandatory).toList(),
-      ChecklistFilter.optional => items.where((d) => !d.isMandatory).toList(),
+      ChecklistFilter.conditional =>
+        items.where((d) => d.isConditional).toList(),
+      ChecklistFilter.optional => items.where((d) => d.isOptional).toList(),
       ChecklistFilter.missing =>
         items.where((d) => !checkedDocIds.contains(d.id)).toList(),
       ChecklistFilter.ready =>
         items.where((d) => checkedDocIds.contains(d.id)).toList(),
+    };
+  }
+
+  static bool matchesSavedFilter({
+    required SavedChecklistFilter filter,
+    required ReadinessSummary summary,
+    required ChecklistStatus status,
+  }) {
+    return switch (filter) {
+      SavedChecklistFilter.all => true,
+      SavedChecklistFilter.inProgress =>
+        !summary.isReadyToApply && status != ChecklistStatus.submitted,
+      SavedChecklistFilter.ready =>
+        summary.isReadyToApply || status == ChecklistStatus.submitted,
     };
   }
 
