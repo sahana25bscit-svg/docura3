@@ -11,6 +11,7 @@ import '../screens/next_steps_screen.dart';
 import '../screens/search_screen.dart';
 import '../screens/service_detail_screen.dart';
 import '../screens/settings_screen.dart';
+import '../widgets/export_sheet.dart';
 
 abstract final class AppRoutes {
   static void openServiceDetail(
@@ -51,6 +52,12 @@ abstract final class AppRoutes {
             controller: controller,
             onOpenNextSteps: () =>
                 openNextSteps(ctx, controller, service, scenario),
+            onShowExport: (progress) => ExportSheet.show(
+              context: ctx,
+              service: service,
+              scenario: scenario,
+              progress: progress,
+            ),
           ),
         ),
       ),
