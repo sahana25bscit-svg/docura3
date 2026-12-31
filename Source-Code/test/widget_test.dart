@@ -61,7 +61,7 @@ void main() {
 
     await tester.tap(_navTab('Guide & Info'));
     await tester.pumpAndSettle();
-    expect(find.text('Guide & Help'), findsOneWidget);
+    expect(find.text('Document Glossary'), findsOneWidget);
     expect(find.text('Preparation Guides'), findsOneWidget);
 
     await tester.tap(find.byTooltip('Open settings'));
