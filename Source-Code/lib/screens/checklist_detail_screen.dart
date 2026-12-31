@@ -44,7 +44,17 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
   @override
   void initState() {
     super.initState();
-    _ensureStarted();
+    final existing = widget.controller.getChecklist(
+      widget.service.id,
+      widget.scenario.id,
+    );
+    if (existing != null) {
+      _initializing = false;
+    } else {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) _ensureStarted();
+      });
+    }
   }
 
   Future<void> _ensureStarted() async {
