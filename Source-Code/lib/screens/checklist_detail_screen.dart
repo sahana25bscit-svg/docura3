@@ -8,6 +8,7 @@ import '../models/service_scenario.dart';
 import '../providers/docura_controller.dart';
 import '../theme/app_colors.dart';
 import '../utils/readiness_utils.dart';
+import '../widgets/document_detail_sheet.dart';
 import '../widgets/document_tile.dart';
 import '../widgets/empty_state.dart';
 import '../widgets/progress_ring.dart';
@@ -307,7 +308,29 @@ class _ChecklistDetailScreenState extends State<ChecklistDetailScreen> {
                   onTapDetails: () {
                     if (widget.onShowDocumentDetail != null) {
                       widget.onShowDocumentDetail!(doc, progress);
+                      return;
                     }
+                    DocumentDetailSheet.show(
+                      context: context,
+                      document: doc,
+                      isChecked: progress.checkedDocIds.contains(doc.id),
+                      initialNote: progress.docNotes[doc.id] ?? '',
+                      walletStatus: doc.masterDocId == null
+                          ? null
+                          : widget.controller.walletStatusOf(doc.masterDocId),
+                      onToggleChecked: () =>
+                          widget.controller.toggleDocumentChecked(
+                        service: service,
+                        scenario: scenario,
+                        docId: doc.id,
+                      ),
+                      onSaveNote: (note) => widget.controller.saveDocumentNote(
+                        service: service,
+                        scenario: scenario,
+                        docId: doc.id,
+                        note: note,
+                      ),
+                    );
                   },
                 ),
               ),
